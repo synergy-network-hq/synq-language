@@ -5,6 +5,8 @@ pub mod artifacts;
 pub mod ast;
 #[cfg(feature = "legacy-vm-codegen")]
 pub mod codegen;
+#[cfg(feature = "legacy-vm-codegen")]
+mod legacy_assembler;
 pub mod executable;
 pub mod parser;
 pub mod pqc_integration;
