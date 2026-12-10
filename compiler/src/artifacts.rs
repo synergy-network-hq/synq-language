@@ -313,6 +313,7 @@ fn collect_host_functions(contract: &ContractDefinition) -> Vec<String> {
         "registryTombstoneValidator",
         "registryValidatorSelfStake",
         "sendNative",
+        "upgradeContract",
         "stakingSlashSelfStake",
         "stakingTotalVotingPower",
         "stakingVotingPower",
