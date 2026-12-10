@@ -3,6 +3,7 @@ extern crate pest_derive;
 
 pub mod artifacts;
 pub mod ast;
+#[cfg(feature = "legacy-vm-codegen")]
 pub mod codegen;
 pub mod executable;
 pub mod parser;
@@ -14,6 +15,7 @@ pub mod version;
 pub use artifacts::{
     ArtifactBundle, ArtifactConfig, ArtifactHashes, SynQAbiArtifact, SynQManifestArtifact,
 };
+#[cfg(feature = "legacy-vm-codegen")]
 pub use codegen::CodeGenerator;
 pub use executable::{
     StatefulSynQExecutable, STATEFUL_SYNQ_EXECUTABLE_MAGIC, STATEFUL_SYNQ_EXECUTABLE_VERSION,
