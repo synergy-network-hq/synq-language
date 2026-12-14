@@ -21,6 +21,7 @@ mapping(uint256 => address) public disputeRaisedBy;
 mapping(uint256 => bool) public disputeResolved;
 
 constructor(bytes memory _arbitratorKey) {
+require(false, "Reference-only escrow: custody and payouts are unavailable");
 arbitratorKey = _arbitratorKey;
 escrowCount = 0;
 }

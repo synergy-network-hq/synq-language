@@ -114,6 +114,24 @@ fn manifest_generation_uses_explicit_artifact_config() {
     let mut config = ArtifactConfig::testnet_1266();
     config.required_network_id = "synergy-testnet-v2".to_string();
 
+    let mut wrong_target = config.clone();
+    wrong_target.required_chain_id = 9969;
+    assert!(
+        ArtifactBundle::generate_with_config(&source, &ast, bytecode.clone(), &wrong_target)
+            .unwrap_err()
+            .contains("bound to chain 1266")
+    );
+    let mut fixture = wrong_target;
+    fixture.security_policy = "compile-only-fixture".to_string();
+    fixture.required_signature_algorithm = "fixture-account-algorithm".to_string();
+    let compiled =
+        ArtifactBundle::generate_with_config(&source, &ast, bytecode.clone(), &fixture).unwrap();
+    assert_eq!(compiled.manifest.required_chain_id, 9969);
+    assert_eq!(
+        compiled.abi.security_requirements.signature_algorithm,
+        compiled.manifest.required_signature_algorithm
+    );
+
     let bundle = ArtifactBundle::generate_with_config(&source, &ast, bytecode, &config).unwrap();
 
     assert_eq!(bundle.manifest.required_chain_id, 1266);

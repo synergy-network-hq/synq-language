@@ -56,7 +56,7 @@ impl Assembler {
 
         // Header
         bytecode.extend_from_slice(&Header::MAGIC.to_le_bytes());
-        bytecode.push(1); // version
+        bytecode.push(Header::VERSION);
         bytecode.extend_from_slice(&15u16.to_le_bytes()); // header length
         bytecode.extend_from_slice(&(self.code.len() as u32).to_le_bytes());
         bytecode.extend_from_slice(&(self.data.len() as u32).to_le_bytes());

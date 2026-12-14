@@ -62,6 +62,7 @@ pub struct Header {
 
 impl Header {
     pub const MAGIC: u32 = 0x51564D00; // QVM\0
+    pub const VERSION: u8 = 1;
 
     pub fn parse(bytes: &[u8]) -> Result<Self, VMError> {
         if bytes.len() < 15 {
@@ -74,6 +75,11 @@ impl Header {
         }
 
         let version = bytes[4];
+        if version != Self::VERSION {
+            return Err(VMError::InvalidBytecode(format!(
+                "Unsupported QuantumVM bytecode version {version}"
+            )));
+        }
         let header_length = u16::from_le_bytes([bytes[5], bytes[6]]);
         let code_length = u32::from_le_bytes([bytes[7], bytes[8], bytes[9], bytes[10]]);
         let data_length = u32::from_le_bytes([bytes[11], bytes[12], bytes[13], bytes[14]]);

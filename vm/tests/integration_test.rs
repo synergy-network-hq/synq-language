@@ -150,3 +150,42 @@ fn test_hqckem192_decaps() {
 fn test_hqckem256_decaps() {
     run_hqckem_decaps_test(OpCode::HQCKEM256KeyExchange, Kem::hqckem256());
 }
+
+#[test]
+fn unknown_bytecode_version_is_rejected_before_execution() {
+    let mut assembler = Assembler::new();
+    assembler.emit_op(OpCode::Halt);
+    let mut future = assembler.build();
+    future[4] = 2;
+    let mut vm = QuantumVM::new();
+    assert!(
+        matches!(vm.load_bytecode(&future), Err(VMError::InvalidBytecode(reason)) if reason.contains("version 2"))
+    );
+    assert_eq!(vm.consumed_gas(), 0);
+    assert!(vm.stack.is_empty());
+}
+
+#[test]
+fn insufficient_compute_budget_is_local_to_the_invocation() {
+    let mut assembler = Assembler::new();
+    assembler.emit_op(OpCode::Push);
+    assembler.emit_i32(7);
+    assembler.emit_op(OpCode::Halt);
+    let program = assembler.build();
+
+    let mut independent = QuantumVM::with_gas(3, 0);
+    independent.load_bytecode(&program).unwrap();
+    for _ in 0..2 {
+        let mut limited = QuantumVM::with_gas(1, 0);
+        limited.load_bytecode(&program).unwrap();
+        assert!(matches!(limited.execute(), Err(VMError::OutOfGas(_))));
+        assert_eq!(limited.consumed_gas(), 1);
+        assert_eq!(limited.remaining_gas(), 0);
+        assert_eq!(limited.consumed_pqc_gas(), 0);
+        assert!(limited.stack.is_empty());
+    }
+    assert_eq!(independent.consumed_gas(), 0);
+    independent.execute().unwrap();
+    assert_eq!(independent.stack.last().unwrap().as_i32().unwrap(), 7);
+    assert_eq!(independent.consumed_gas(), 3);
+}

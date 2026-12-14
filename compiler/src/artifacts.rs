@@ -154,7 +154,18 @@ impl ArtifactBundle {
         config: &ArtifactConfig,
     ) -> Result<Self, String> {
         let contract = single_contract(ast)?;
-        let abi = build_abi(contract);
+        if config.security_policy == SYNQ_TESTNET_SECURITY_POLICY
+            && (config.required_chain_id != SYNQ_TESTNET_CHAIN_ID
+                || config.required_signature_algorithm != SYNQ_TESTNET_SIGNATURE_ALGORITHM)
+        {
+            return Err(format!(
+                "{} is bound to chain {} and {}",
+                SYNQ_TESTNET_SECURITY_POLICY,
+                SYNQ_TESTNET_CHAIN_ID,
+                SYNQ_TESTNET_SIGNATURE_ALGORITHM
+            ));
+        }
+        let abi = build_abi(contract, &config.required_signature_algorithm);
         let abi_bytes = serde_json::to_vec(&abi)
             .map_err(|error| format!("failed to serialize deterministic ABI JSON: {error}"))?;
         let state_schema_bytes = serde_json::to_vec(&abi.state_schema).map_err(|error| {
@@ -228,7 +239,7 @@ fn single_contract(ast: &[SourceUnit]) -> Result<&ContractDefinition, String> {
     Ok(contract)
 }
 
-fn build_abi(contract: &ContractDefinition) -> SynQAbiArtifact {
+fn build_abi(contract: &ContractDefinition, signature_algorithm: &str) -> SynQAbiArtifact {
     let mut events = Vec::new();
     let mut methods = Vec::new();
     let mut state_schema = Vec::new();
@@ -255,9 +266,7 @@ fn build_abi(contract: &ContractDefinition) -> SynQAbiArtifact {
         security_requirements: SynQSecurityRequirements {
             call_domain: "SYNQ_CONTRACT_CALL_V1".to_string(),
             deploy_domain: "SYNQ_CONTRACT_DEPLOY_V1".to_string(),
-            // Same constant as the manifest: one spelling, one source, so the
-            // ABI and the manifest can never disagree about the domain.
-            signature_algorithm: SYNQ_TESTNET_SIGNATURE_ALGORITHM.to_string(),
+            signature_algorithm: signature_algorithm.to_string(),
         },
         state_schema,
     }

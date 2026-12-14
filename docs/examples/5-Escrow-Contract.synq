@@ -1,5 +1,6 @@
 // Post-Quantum Escrow Contract
-// Secure escrow with PQC signature verification for release
+// Compile-only historical interface. The 1266 stateful runner cannot execute
+// the record constructor and the payout paths below contain placeholders.
 
 pragma synq ^1.0.0;
 
@@ -52,6 +53,8 @@ contract PQCEscrow {
     
     // Constructor
     constructor(MLDSAPublicKey _arbitratorKey) {
+        // Keep the published ABI available for study while preventing custody.
+        require(false, "Reference-only escrow: custody and payouts are unavailable");
         arbitratorKey = _arbitratorKey;
         escrowCount = 0;
     }

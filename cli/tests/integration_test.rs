@@ -333,7 +333,7 @@ fn test_check_abi_manifest_and_simulate_counter() {
     check_cmd
         .assert()
         .success()
-        .stdout(predicate::str::contains("Check succeeded"))
+        .stdout(predicate::str::contains("Compiler check succeeded (compilation only)"))
         .stdout(predicate::str::contains("bytecode_hash="))
         .stdout(predicate::str::contains("manifest_hash="));
 
@@ -851,4 +851,45 @@ fn test_compile_fails_on_semantic_errors() {
     cmd.assert()
         .failure()
         .stderr(predicate::str::contains("Semantic analysis failed"));
+}
+
+#[test]
+fn clean_builds_in_independent_projects_emit_identical_packages() {
+    let first = tempdir().unwrap();
+    let second = tempdir().unwrap();
+    let config = valid_synq_toml("synergy-testnet");
+    let first_source = write_counter_project(first.path(), &config);
+    let second_source = write_counter_project(second.path(), &config);
+    for source in [&first_source, &second_source] {
+        Command::new(assert_cmd::cargo::cargo_bin!("cli"))
+            .arg("build")
+            .arg(source)
+            .assert()
+            .success();
+    }
+    for extension in ["compiled.synq", "abi.json", "manifest.json", "sol"] {
+        let first_bytes = fs::read(first_source.with_extension(extension)).unwrap();
+        assert!(!first_bytes.is_empty());
+        assert_eq!(
+            first_bytes,
+            fs::read(second_source.with_extension(extension)).unwrap(),
+            "{extension}"
+        );
+    }
+}
+
+#[test]
+fn unsupported_native_r1_target_does_not_write_a_deployment_package() {
+    let dir = tempdir().unwrap();
+    let config = valid_synq_toml("synergy-testnet").replace("chain_id = 1266", "chain_id = 9969");
+    let source = write_counter_project(dir.path(), &config);
+    Command::new(assert_cmd::cargo::cargo_bin!("cli"))
+        .arg("build")
+        .arg(&source)
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("does not admit AIVM deploy or call"));
+    for extension in ["compiled.synq", "abi.json", "manifest.json", "sol"] {
+        assert!(!source.with_extension(extension).exists());
+    }
 }

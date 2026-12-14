@@ -397,7 +397,7 @@ fn compile(path: &Path) -> Result<(), String> {
 
 fn check(path: &Path) -> Result<(), String> {
     let compiled = compile_source(path)?;
-    println!("✓ Check succeeded: {}", path.display());
+    println!("✓ Compiler check succeeded (compilation only): {}", path.display());
     println!("contract={}", compiled.bundle.abi.contract);
     println!("bytecode_hash={}", compiled.bundle.hashes.bytecode_hash);
     println!("abi_hash={}", compiled.bundle.hashes.abi_hash);
@@ -1250,6 +1250,12 @@ impl SynqCompilerConfig {
 
 impl SynqNetworkConfig {
     fn validate(&self, config_path: &Path) -> Result<(), String> {
+        if self.chain_id == 9969 {
+            return Err(format!(
+                "Config {} requests unsupported network.chain_id 9969: the native R1 dispatcher does not admit AIVM deploy or call. This CLI cannot produce a deployable 9969 package.",
+                config_path.display()
+            ));
+        }
         if self.chain_id != TESTNET_V3_CHAIN_ID {
             return Err(format!(
                 "Config {} uses unsupported network.chain_id `{}`; SynQ deploy artifacts are currently bound to chain_id `{}`",

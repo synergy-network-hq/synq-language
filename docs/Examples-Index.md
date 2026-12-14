@@ -104,24 +104,9 @@ A complete ERC721-like NFT contract with PQC-secured minting.
 
 ### 5. Escrow Contract (`5-Escrow-Contract.synq`)
 
-A secure escrow system with PQC signature verification for releases.
+This historical example preserves the published escrow interface for compiler and ABI study. Its constructor deliberately reverts. The 1266 stateful runner cannot construct the escrow record or maintain its per-address array indexes with the operations used here. The source also leaves the native payouts unimplemented, and its signature messages lack a binding to the escrow action and outcome.
 
-**Features Demonstrated:**
-
-- ✅ Escrow creation with lock periods
-- ✅ PQC signature verification for release
-- ✅ Dispute resolution with arbitrator
-- ✅ Automatic expiration handling
-- ✅ Refund functionality
-
-**Key Functions:**
-
-- `createEscrow()` - Create new escrow
-- `releaseEscrow()` - Release with PQC signature
-- `refundEscrow()` - Refund after expiration
-- `raiseDispute()` - Initiate dispute
-- `resolveDispute()` - Arbitrator resolution with PQC
-- `checkExpiration()` - Handle expired escrows
+The CLI can build the artifact and compare its bytecode with a fresh build. The resulting artifact cannot accept deposits, release funds, resolve a funded dispute or issue a refund.
 
 ---
 
