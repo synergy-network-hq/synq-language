@@ -1,5 +1,7 @@
 # SynQ
 
+The local compiler and CLI target `synergy-testnet` (9969, `0x26f1`). Rebuild manifests from source. The legacy 1266 profile exists for historical artifacts. Live admission requires independent runtime support for the 9969 policy and fresh signatures.
+
 SynQ is a domain-specific language (DSL) designed for writing **quantum-resistant smart contracts** using NIST-standardized post-quantum cryptographic (PQC) algorithms such as **ML-DSA** (Module-Lattice-Based Digital Signature Algorithm), **FN-DSA** (FFT over NTRU-Lattice-Based Digital Signature Algorithm), **ML-KEM** (Module-Lattice-Based Key-Encapsulation Mechanism), and **SLH-DSA** (Stateless Hash-Based Digital Signature Algorithm). It is intended to enable secure decentralized applications (dApps) that remain resilient in the face of future quantum computing threats.
 
 ---

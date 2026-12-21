@@ -12,10 +12,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process;
 
-const TESTNET_V3_CHAIN_ID: u64 = 1266;
+const TESTNET_V3_CHAIN_ID: u64 = 9969;
 const TESTNET_V3_NETWORK_ID: &str = "synergy-testnet";
 const TESTNET_V3_SIGNATURE_ALGORITHM: &str = "ML-DSA-87";
-const TESTNET_V3_SECURITY_POLICY: &str = "synq-testnet-1266-v1";
+const TESTNET_V3_SECURITY_POLICY: &str = "synq-testnet-9969-v1";
 const TESTNET_V3_BYTECODE_VERSION: u16 = 2;
 
 #[derive(Parser)]
@@ -987,7 +987,7 @@ bytecode_version = 2
 target_aivm_version = "0.1"
 
 [network]
-chain_id = 1266
+chain_id = 9969
 network_id = "synergy-testnet"
 address_hrp = "tsynq"
 
@@ -1323,7 +1323,12 @@ fn validate_account_domain_algorithm(algorithm: &str) -> Result<(), String> {
 }
 
 fn testnet_v3_security_policy() -> SynQSecurityPolicy {
-    SynQSecurityPolicy::testnet_1266_policy()
+    // Reuse the pinned signature suite and domain checks, binding both to the target.
+    SynQSecurityPolicy {
+        required_chain_id: Some(ChainId(TESTNET_V3_CHAIN_ID)),
+        required_network_id: Some(NetworkId(TESTNET_V3_NETWORK_ID.to_string())),
+        ..SynQSecurityPolicy::testnet_1266_policy()
+    }
 }
 
 fn normalize_cli_network(chain_id: u64, network: &str) -> Result<String, String> {

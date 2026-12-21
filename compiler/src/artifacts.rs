@@ -12,7 +12,7 @@ pub const SYNQ_ARTIFACT_FORMAT: &str = "synq-stateful-ir-v2";
 pub const SYNQ_BYTECODE_VERSION: u16 = 2;
 pub const SYNQ_MANIFEST_VERSION: &str = "0.1";
 pub const SYNQ_REQUIRED_AIVM_VERSION: &str = "0.1";
-pub const SYNQ_TESTNET_CHAIN_ID: u64 = 1266;
+pub const SYNQ_TESTNET_CHAIN_ID: u64 = 9969;
 pub const SYNQ_TESTNET_NETWORK_ID: &str = "synergy-testnet";
 /// The algorithm that must sign the **account-domain** envelope authorizing a
 /// deploy or call of this contract — i.e. the deployer's or caller's signature.
@@ -27,7 +27,7 @@ pub const SYNQ_TESTNET_NETWORK_ID: &str = "synergy-testnet";
 /// ingress key. It was ML-DSA-65 until 2026-07-27, which put the consensus
 /// algorithm in the account domain.
 pub const SYNQ_TESTNET_SIGNATURE_ALGORITHM: &str = "ML-DSA-87";
-pub const SYNQ_TESTNET_SECURITY_POLICY: &str = "synq-testnet-1266-v1";
+pub const SYNQ_TESTNET_SECURITY_POLICY: &str = "synq-testnet-9969-v1";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArtifactConfig {
@@ -40,7 +40,16 @@ pub struct ArtifactConfig {
 }
 
 impl ArtifactConfig {
+    /// Historical fixtures only. Keep archived manifests bound to their original chain.
     pub fn testnet_1266() -> Self {
+        Self {
+            required_chain_id: 1266,
+            security_policy: "synq-testnet-1266-v1".to_string(),
+            ..Self::testnet_9969()
+        }
+    }
+
+    pub fn testnet_9969() -> Self {
         Self {
             bytecode_version: SYNQ_BYTECODE_VERSION,
             required_aivm_version: SYNQ_REQUIRED_AIVM_VERSION.to_string(),
@@ -160,7 +169,7 @@ pub struct ArtifactBundle {
 
 impl ArtifactBundle {
     pub fn generate(source: &str, ast: &[SourceUnit], bytecode: Vec<u8>) -> Result<Self, String> {
-        Self::generate_with_config(source, ast, bytecode, &ArtifactConfig::testnet_1266())
+        Self::generate_with_config(source, ast, bytecode, &ArtifactConfig::testnet_9969())
     }
 
     pub fn generate_with_config(

@@ -29,7 +29,7 @@ fn counter_artifacts_are_deterministic_and_chain_bound() {
     );
     assert_eq!(first.abi.contract, "Counter");
     assert_eq!(first.manifest.artifact_format, "synq-stateful-ir-v2");
-    assert_eq!(first.manifest.required_chain_id, 1266);
+    assert_eq!(first.manifest.required_chain_id, 9969);
     assert_eq!(first.manifest.required_network_id, "synergy-testnet");
     assert_eq!(first.manifest.required_signature_algorithm, "ML-DSA-87");
     assert!(!first.hashes.bytecode_hash.is_empty());
@@ -77,7 +77,7 @@ fn counter_artifacts_match_checked_in_canonical_fixtures() {
     );
     assert_eq!(
         bundle.hashes.manifest_hash,
-        "7fd2d3b97ff6a0fc93221fcd99fd13fa066af558be44f851e2a8ac92aa03b3c3"
+        "b559434d47f36d97eb9950c599fa01bca242433c2d8d0620754852ba8089b902"
     );
 }
 
@@ -91,7 +91,7 @@ fn counter_manifest_references_generated_hashes_and_policy() {
         bundle.manifest.storage_schema_hash,
         bundle.hashes.storage_schema_hash
     );
-    assert_eq!(bundle.manifest.required_chain_id, 1266);
+    assert_eq!(bundle.manifest.required_chain_id, 9969);
     assert_eq!(bundle.manifest.required_network_id, "synergy-testnet");
     assert_eq!(bundle.manifest.required_signature_algorithm, "ML-DSA-87");
     assert_eq!(
@@ -111,12 +111,12 @@ fn manifest_generation_uses_explicit_artifact_config() {
     let (_version, ast) = parse(&source).unwrap();
     analyze(&ast).unwrap();
     let bytecode = CodeGenerator::new().generate_stateful(&ast).unwrap();
-    let mut config = ArtifactConfig::testnet_1266();
+    let mut config = ArtifactConfig::testnet_9969();
     config.required_network_id = "synergy-testnet-v2".to_string();
 
     let bundle = ArtifactBundle::generate_with_config(&source, &ast, bytecode, &config).unwrap();
 
-    assert_eq!(bundle.manifest.required_chain_id, 1266);
+    assert_eq!(bundle.manifest.required_chain_id, 9969);
     assert_eq!(bundle.manifest.required_network_id, "synergy-testnet-v2");
     assert_eq!(bundle.manifest.required_signature_algorithm, "ML-DSA-87");
 }
