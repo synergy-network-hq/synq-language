@@ -12,6 +12,26 @@ pub const SYNQ_ARTIFACT_FORMAT: &str = "synq-stateful-ir-v2";
 pub const SYNQ_BYTECODE_VERSION: u16 = 2;
 pub const SYNQ_MANIFEST_VERSION: &str = "0.1";
 pub const SYNQ_REQUIRED_AIVM_VERSION: &str = "0.1";
+/// Host imports recognized by this SynQ artifact profile. AIVM uses the same
+/// list when validating a deployment package before any constructor runs.
+pub const SYNQ_STATEFUL_HOST_FUNCTIONS: &[&str] = &[
+    "callContract",
+    "registryIsActiveValidator",
+    "registryIsKnownValidator",
+    "registryJailValidator",
+    "registryReduceSelfStake",
+    "registryTombstoneValidator",
+    "registryValidatorSelfStake",
+    "sendNative",
+    "upgradeContract",
+    "stakingSlashSelfStake",
+    "stakingTotalVotingPower",
+    "stakingVotingPower",
+    "synidNameHash",
+    "synidNormalize",
+    "verifyGovernanceAuthorization",
+    "verifyMLDSASignature",
+];
 pub const SYNQ_TESTNET_CHAIN_ID: u64 = 1266;
 pub const SYNQ_TESTNET_NETWORK_ID: &str = "synergy-testnet";
 /// The algorithm that must sign the **account-domain** envelope authorizing a
@@ -304,25 +324,6 @@ fn build_abi(contract: &ContractDefinition, struct_defs: &[StructDefinition]) ->
 }
 
 fn collect_host_functions(contract: &ContractDefinition) -> Vec<String> {
-    const HOST_FUNCTIONS: &[&str] = &[
-        "callContract",
-        "registryIsActiveValidator",
-        "registryIsKnownValidator",
-        "registryJailValidator",
-        "registryReduceSelfStake",
-        "registryTombstoneValidator",
-        "registryValidatorSelfStake",
-        "sendNative",
-        "upgradeContract",
-        "stakingSlashSelfStake",
-        "stakingTotalVotingPower",
-        "stakingVotingPower",
-        "synidNameHash",
-        "synidNormalize",
-        "verifyGovernanceAuthorization",
-        "verifyMLDSASignature",
-    ];
-
     let mut found = std::collections::BTreeSet::new();
     for part in &contract.parts {
         match part {
@@ -337,7 +338,7 @@ fn collect_host_functions(contract: &ContractDefinition) -> Vec<String> {
     }
     found
         .into_iter()
-        .filter(|name| HOST_FUNCTIONS.contains(&name.as_str()))
+        .filter(|name| SYNQ_STATEFUL_HOST_FUNCTIONS.contains(&name.as_str()))
         .collect()
 }
 

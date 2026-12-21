@@ -2,7 +2,7 @@
 //! Generates .synq bytecode files for the QuantumVM
 
 use crate::ast::*;
-use quantumvm::{Assembler, OpCode};
+use crate::legacy_assembler::{Assembler, OpCode};
 
 pub struct CodeGenerator {
     assembler: Assembler,
